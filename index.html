@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Waymark: so far.</title>
-  <meta name="description" content="A logbook for your road trips. Every state, county, national park and mile you've driven, mapped from your photos.">
+  <meta name="description" content="Turn the photos from your road trip into a trip map: states visited, national parks, miles driven. On your phone, no account, no subscription.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Geist+Mono:wght@400;500&display=swap">
@@ -19,11 +19,36 @@
 
   <p class="kicker">For iPhone</p>
   <h1>Every state you've driven. <em style="color: var(--muted)">So far.</em></h1>
-  <p class="lede">A logbook for your road trips. Pick the photos from a trip, and Waymark lays out your stops, draws the route and adds it all up: states, counties, national parks and miles. No account. Everything stays on your phone.</p>
+  <p class="lede">waymark: so far turns the photos from your road trip into a trip map: states visited, national parks, miles driven. on your phone, no account, no subscription.</p>
 
-  <a class="store" href="https://apps.apple.com/app/id6838442475">
-    <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="156" height="52">
-  </a>
+  <form class="notify" action="https://formsubmit.co/nathanrvalentine@gmail.com" method="POST">
+    <label for="email">get it when it ships</label>
+    <div class="notify-row">
+      <input id="email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+      <button type="submit">notify me</button>
+    </div>
+    <input type="hidden" name="_subject" value="Waymark: new signup">
+    <input type="hidden" name="_template" value="table">
+    <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="fine">one email when it's on the App Store. that's it.</p>
+  </form>
+
+  <section class="shots" aria-label="App screenshots">
+    <ul class="shots-track" id="shots">
+      <li><img src="images/01-waymark.jpg" alt="Map tab: 16 of 50 states hatched, with routes drawn across the US" width="720" height="1564" loading="eager"></li>
+      <li><img src="images/02-waymark.jpg" alt="A trip page: Highway 1 and home, with numbered stops on a map" width="720" height="1564" loading="eager"></li>
+      <li><img src="images/03-waymark.jpg" alt="Trips list: five road trips with route sketches" width="720" height="1564" loading="eager"></li>
+      <li><img src="images/04-waymark.jpg" alt="Stats: states, top-100 cities, counties, miles and trips" width="720" height="1564" loading="lazy"></li>
+      <li><img src="images/05-waymark.jpg" alt="Field guide: state stamps and mileage milestones" width="720" height="1564" loading="lazy"></li>
+      <li><img src="images/06-waymark.jpg" alt="Places: favorite cities ranked in order" width="720" height="1564" loading="lazy"></li>
+      <li><img src="images/07-waymark.jpg" alt="The road receipt, ready to share" width="720" height="1564" loading="lazy"></li>
+    </ul>
+    <div class="shots-nav">
+      <button type="button" class="prev" aria-label="Previous screenshots">&larr;</button>
+      <span class="shots-count" aria-hidden="true"></span>
+      <button type="button" class="next" aria-label="Next screenshots">&rarr;</button>
+    </div>
+  </section>
 
   <footer>
     <span>Waymark: so far.</span>
@@ -31,5 +56,28 @@
     <a href="https://nathanrvalentine.com/Waymark/privacy.html">Privacy</a>
   </footer>
 </main>
+<script>
+(function () {
+  var track = document.getElementById('shots');
+  var prev = document.querySelector('.shots .prev');
+  var next = document.querySelector('.shots .next');
+  var count = document.querySelector('.shots-count');
+  var items = track.children;
+  function step() { return items[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0); }
+  function update() {
+    var s = step(), first = Math.round(track.scrollLeft / s);
+    var shown = Math.max(1, Math.floor((track.clientWidth + parseFloat(getComputedStyle(track).columnGap || 0) + 2) / s));
+    var last = Math.min(items.length, first + shown);
+    count.textContent = (shown > 1 ? (first + 1) + '–' + last : (first + 1)) + ' / ' + items.length;
+    prev.disabled = track.scrollLeft < 4;
+    next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+  }
+  prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+  next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+  track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
 </body>
 </html>
