@@ -21,7 +21,7 @@
   <h1>Every state you've driven. <em style="color: var(--muted)">So far.</em></h1>
   <p class="lede">waymark: so far turns the photos from your road trip into a trip map: states visited, national parks, miles driven. on your phone, no account, no subscription.</p>
 
-  <form class="notify" action="https://formsubmit.co/nathanrvalentine@gmail.com" method="POST">
+  <form class="notify" action="https://formsubmit.co/50f71f50a5bc38a7a1adaecfd4e3f1bc" method="POST">
     <label for="email">get it when it ships</label>
     <div class="notify-row">
       <input id="email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
@@ -30,7 +30,7 @@
     <input type="hidden" name="_subject" value="Waymark: new signup">
     <input type="hidden" name="_template" value="table">
     <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="fine">one email when it's on the App Store. that's it.</p>
+    <p class="fine" id="notify-status" role="status" aria-live="polite">one email when it's on the App Store. that's it.</p>
   </form>
 
   <section class="shots" aria-label="App screenshots">
@@ -77,6 +77,44 @@
   track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
   window.addEventListener('resize', update);
   update();
+})();
+</script>
+<script>
+(function () {
+  var form = document.querySelector('.notify');
+  var status = document.getElementById('notify-status');
+  var button = form.querySelector('button');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form._honey.value) return;
+    button.disabled = true;
+    button.textContent = 'sending…';
+    status.classList.remove('err');
+    status.textContent = 'one moment.';
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 30000);
+    fetch('https://formsubmit.co/ajax/50f71f50a5bc38a7a1adaecfd4e3f1bc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email: form.email.value, _subject: 'Waymark: new signup', _template: 'table' }),
+      signal: ctl.signal
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        clearTimeout(timer);
+        var ok = res.ok && String(res.d.success) !== 'false';
+        if (!ok) throw new Error(res.d.message || 'failed');
+        form.querySelector('.notify-row').hidden = true;
+        status.textContent = "you're on the list. see you on the road.";
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        button.disabled = false;
+        button.textContent = 'notify me';
+        status.classList.add('err');
+        status.textContent = "that didn't go through. try again in a minute.";
+      });
+  });
 })();
 </script>
 </body>
