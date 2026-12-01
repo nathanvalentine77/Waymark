@@ -209,3 +209,8 @@ footer a { color: var(--muted); }
 @media (max-width: 720px) {
   .shots-track { --per: 1.6; column-gap: 14px; grid-auto-columns: calc((100% - 14px) / 1.6); }
 }
+.notify button:disabled { opacity: 0.6; cursor: default; }
+.notify button.done,
+.notify button.done:hover { opacity: 1; background: var(--signal-text); border-color: var(--signal-text); }
+.notify input[readonly] { color: var(--muted); }
+.notify .fine.err { color: var(--signal-text); }

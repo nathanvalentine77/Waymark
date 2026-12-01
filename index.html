@@ -85,22 +85,23 @@
   var form = document.querySelector('.notify');
   var status = document.getElementById('notify-status');
   var button = form.querySelector('button');
-  if (/[?&]signed-up\b/.test(location.search)) {
-    form.querySelector('.notify-row').hidden = true;
-    status.textContent = "you're on the list. see you on the road.";
-  }
   function showDone() {
-    form.querySelector('.notify-row').hidden = true;
+    button.disabled = true;
+    button.textContent = "you're in ✓";
+    button.classList.add('done');
+    form.email.readOnly = true;
     status.classList.remove('err');
     status.textContent = "you're on the list. see you on the road.";
   }
   function showError() {
-    form.querySelector('.notify-row').hidden = false;
     button.disabled = false;
+    button.classList.remove('done');
+    form.email.readOnly = false;
     button.textContent = 'notify me';
     status.classList.add('err');
     status.textContent = "that didn't go through. try again in a minute.";
   }
+  if (/[?&]signed-up\b/.test(location.search)) showDone();
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (form._honey.value) return;
