@@ -29,6 +29,7 @@
     </div>
     <input type="hidden" name="_subject" value="Waymark: new signup">
     <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_next" value="https://nathanrvalentine.com/Waymark/?signed-up#email">
     <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="fine" id="notify-status" role="status" aria-live="polite">one email when it's on the App Store. that's it.</p>
   </form>
@@ -84,6 +85,10 @@
   var form = document.querySelector('.notify');
   var status = document.getElementById('notify-status');
   var button = form.querySelector('button');
+  if (/[?&]signed-up\b/.test(location.search)) {
+    form.querySelector('.notify-row').hidden = true;
+    status.textContent = "you're on the list. see you on the road.";
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (form._honey.value) return;
