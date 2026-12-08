@@ -21,16 +21,14 @@
   <h1>Every state you've driven. <em style="color: var(--muted)">So far.</em></h1>
   <p class="lede">waymark: so far turns the photos from your road trip into a trip map: states visited, national parks, miles driven. on your phone, no account, no subscription.</p>
 
-  <form class="notify" action="https://formsubmit.co/50f71f50a5bc38a7a1adaecfd4e3f1bc" method="POST">
+  <form class="notify" action="https://formspree.io/f/mnpvnyev" method="POST">
     <label for="email">get it when it ships</label>
     <div class="notify-row">
       <input id="email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
       <button type="submit">notify me</button>
     </div>
     <input type="hidden" name="_subject" value="Waymark: new signup">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_next" value="https://nathanrvalentine.com/Waymark/?signed-up#email">
-    <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="text" name="_gotcha" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="fine" id="notify-status" role="status" aria-live="polite">one email when it's on the App Store. that's it.</p>
   </form>
 
@@ -101,26 +99,24 @@
     status.classList.add('err');
     status.textContent = "that didn't go through. try again in a minute.";
   }
-  if (/[?&]signed-up\b/.test(location.search)) showDone();
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (form._honey.value) return;
+    if (form._gotcha.value) return;
     button.disabled = true;
     button.textContent = 'sending…';
     status.classList.remove('err');
     status.textContent = 'one moment.';
-    // FormSubmit accepts the address right away but can take a long time to reply
-    // while it sends the notification email, so confirm after a short pause and
-    // only switch to an error if the request actually fails.
+    // Confirm after a short pause so a slow reply doesn't leave the button on
+    // "sending…"; switch to an error only if the request actually fails.
     var confirmTimer = setTimeout(showDone, 1200);
-    fetch('https://formsubmit.co/ajax/50f71f50a5bc38a7a1adaecfd4e3f1bc', {
+    fetch('https://formspree.io/f/mnpvnyev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ email: form.email.value, _subject: 'Waymark: new signup', _template: 'table' })
+      body: JSON.stringify({ email: form.email.value, _subject: 'Waymark: new signup' })
     })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (res.ok && String(res.d.success) !== 'false') { clearTimeout(confirmTimer); showDone(); }
+        if (res.ok && !res.d.errors) { clearTimeout(confirmTimer); showDone(); }
         else { clearTimeout(confirmTimer); showError(); }
       })
       .catch(function () { clearTimeout(confirmTimer); showError(); });
